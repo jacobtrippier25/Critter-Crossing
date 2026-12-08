@@ -28,17 +28,16 @@ bool Game::init()
 	  std::cout << "Failed to load character texture " << i << std::endl;
 	  return false;
 	}
-	std::cout << "Loaded character texture " << animals[i] << std::endl;
 
 	if (!passports[i].loadFromFile("../Data/Images/Critter Crossing/" + animals[i] + " passport.png"))
 	{
 	  std::cout << "Failed to load passport texture " << i << std::endl;
 	  return false;
 	}
-	std::cout << "Loaded passport texture " << animals[i] << " passport\n";
   }
   character = new sf::Sprite(characters[0]);
   passport = new sf::Sprite(passports[0]);
+  newAnimal();
 
   return true;
 }
@@ -47,13 +46,14 @@ bool Game::init()
 // use it for everything that needs to update between frames
 void Game::update(float dt)
 {
-
+  
 }
 
 // Runs after update, use it to tell the window what to draw this frame
 void Game::render()
 {
-
+  window.draw(*character);
+  window.draw(*passport);
 }
 
 //Called by event polling when a MouseButtonPressed event is found
@@ -107,6 +107,7 @@ void Game::newAnimal()
 {
   int animal_index = rand() % 3;
   int passport_index = rand() % 3;
+  std::cout << "Animal index: " << animal_index << ", \nPassport index: " << passport_index << std::endl;
 
   if (animal_index == passport_index) 
   {
@@ -117,11 +118,11 @@ void Game::newAnimal()
 	should_accept = false;
   }
 
-  character->setTexture(characters[animal_index], true);
-  character->setScale({1.8, 1.8});
+  character = new sf::Sprite(characters[animal_index]);
+  character->setScale({1.5, 1.5});
   character->setPosition(sf::Vector2f(window.getSize().x / 12, window.getSize().y / 12));
 
-  passport->setTexture(passports[passport_index], true);
+  passport = new sf::Sprite(passports[passport_index]);
   passport->setScale({ 0.6, 0.6 });
   passport->setPosition(sf::Vector2f(window.getSize().x / 2, window.getSize().y / 3));
 }
