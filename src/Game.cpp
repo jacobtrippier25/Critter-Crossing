@@ -3,7 +3,8 @@
 #include <iostream>
 
 Game::Game(sf::RenderWindow& game_window)
-  : window(game_window)
+	: window(game_window),
+	background(background_texture)
 {
   srand(time(NULL)); //seeds random number generator with the current time
 }
@@ -19,6 +20,9 @@ Game::~Game()
 // We call this once after the game class is instantiated
 bool Game::init()
 {
+  // initialise background
+  background_texture = sf::Texture("../Data/Images/WhackaMole Worksheet/background.png");
+  background = sf::Sprite(background_texture);
   // initialising sprites
   std::string animals[3] = { "elephant", "moose", "penguin"};
   for (int i = 0; i < 3; i++)
@@ -52,6 +56,7 @@ void Game::update(float dt)
 // Runs after update, use it to tell the window what to draw this frame
 void Game::render()
 {
+  window.draw(background);
   window.draw(*character);
   window.draw(*passport);
 }

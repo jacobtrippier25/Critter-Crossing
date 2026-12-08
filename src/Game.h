@@ -23,7 +23,7 @@ class Game
   
   // sprites and textures
   sf::Texture background_texture;
-  sf::Sprite background = sf::Sprite(background_texture);
+  sf::Sprite background;
   sf::Sprite* character;
   sf::Texture* characters = new sf::Texture[3];
   sf::Sprite* passport;
