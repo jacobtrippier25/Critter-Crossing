@@ -29,7 +29,7 @@ bool Game::init()
   background = sf::Sprite(background_texture);
 
   // initialising sprites
-  std::string animals[3] = { "elephant", "moose", "penguin"};
+  std::string animals[3] = { "elephant", "moose", "penguin" };
   for (int i = 0; i < 3; i++)
   {
 	if (!characters[i].loadFromFile("../Data/Images/Critter Crossing/" + animals[i] + ".png"))
@@ -50,7 +50,7 @@ bool Game::init()
 
   if (!accept_button_texture.loadFromFile("../Data/Images/Critter Crossing/accept button.png"))
   {
-    std::cout << "Failed to load accept button\n";
+	std::cout << "Failed to load accept button\n";
 	return false;
   }
   accept_button = new sf::Sprite(accept_button_texture);
@@ -61,7 +61,7 @@ bool Game::init()
 
   if (!reject_button_texture.loadFromFile("../Data/Images/Critter Crossing/reject button.png"))
   {
-    std::cout << "Failed to load reject button\n";
+	std::cout << "Failed to load reject button\n";
 	return false;
   }
   reject_button = new sf::Sprite(reject_button_texture);
@@ -69,6 +69,15 @@ bool Game::init()
   reject_button->setPosition(sf::Vector2f(
 	window.getSize().x - reject_button->getGlobalBounds().size.x - 20,
 	window.getSize().y - reject_button->getGlobalBounds().size.y - 20));
+
+  if (!passport_result_texture.loadFromFile("../Data/Images/Critter Crossing/accept.png"))
+  {
+	std::cout << "Failed to load passport accepted\n";
+	return false;
+  }
+  passport_result = new sf::Sprite(passport_result_texture);
+  passport_result->setScale({ 0.75, 0.75 });
+
 
   return true;
 }
@@ -78,6 +87,14 @@ bool Game::init()
 void Game::update(float dt)
 {
   dragSprite(dragged);
+  if (accept_pressed || reject_pressed)
+  {
+	sf::Vector2f result_offset(
+	  passport->getGlobalBounds().size.x / 0.5f,
+	  passport->getGlobalBounds().size.y / 0.75f);
+	sf::Vector2f result_pos = passport->getPosition() + result_offset;
+	passport_result->setPosition(result_pos);
+  }
 }
 
 // Runs after update, use it to tell the window what to draw this frame
@@ -88,6 +105,10 @@ void Game::render()
   window.draw(*passport);
   window.draw(*accept_button);
   window.draw(*reject_button);
+  if (accept_pressed || reject_pressed)
+  {
+	window.draw(*passport_result);
+  }
 }
 
 //Called by event polling when a MouseButtonPressed event is found
@@ -100,6 +121,14 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
 	{
 	  drag_offset = click - passport->getPosition();
 	  dragged = passport;
+	}
+	else if (accept_button->getGlobalBounds().contains(click))
+	{
+	  accept_pressed = true;
+	}
+	else if (reject_button->getGlobalBounds().contains(click))
+	{
+	  reject_pressed = true;
 	}
   }
   else if (event->button == sf::Mouse::Button::Right) 

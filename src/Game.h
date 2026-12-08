@@ -34,11 +34,13 @@ class Game
   sf::Texture accept_button_texture;
   sf::Sprite* reject_button;
   sf::Texture reject_button_texture;
+  sf::Sprite* passport_result;
+  sf::Texture passport_result_texture;
 
   // variables
   bool should_accept;
-  bool accept_pressed;
-  bool reject_pressed;
+  bool accept_pressed = false;
+  bool reject_pressed = false;
   bool switched_buttons = false;
   sf::Vector2f drag_offset = sf::Vector2f(0, 0);
 };
