@@ -21,8 +21,13 @@ Game::~Game()
 bool Game::init()
 {
   // initialise background
-  background_texture = sf::Texture("../Data/Images/WhackaMole Worksheet/background.png");
+  if (!background_texture.loadFromFile("../Data/Images/WhackaMole Worksheet/background.png"))
+  {
+	std::cout << "Failed to load background\n";
+	return false;
+  }
   background = sf::Sprite(background_texture);
+
   // initialising sprites
   std::string animals[3] = { "elephant", "moose", "penguin"};
   for (int i = 0; i < 3; i++)
@@ -43,6 +48,28 @@ bool Game::init()
   passport = new sf::Sprite(passports[0]);
   newAnimal();
 
+  if (!accept_button_texture.loadFromFile("../Data/Images/Critter Crossing/accept button.png"))
+  {
+    std::cout << "Failed to load accept button\n";
+	return false;
+  }
+  accept_button = new sf::Sprite(accept_button_texture);
+  accept_button->setScale({ 0.75, 0.75 });
+  accept_button->setPosition(sf::Vector2f(
+	window.getSize().x - accept_button->getGlobalBounds().size.x - 20,
+	window.getSize().y - accept_button->getGlobalBounds().size.y - 150));
+
+  if (!reject_button_texture.loadFromFile("../Data/Images/Critter Crossing/reject button.png"))
+  {
+    std::cout << "Failed to load reject button\n";
+	return false;
+  }
+  reject_button = new sf::Sprite(reject_button_texture);
+  reject_button->setScale({ 0.75, 0.75 });
+  reject_button->setPosition(sf::Vector2f(
+	window.getSize().x - reject_button->getGlobalBounds().size.x - 20,
+	window.getSize().y - reject_button->getGlobalBounds().size.y - 20));
+
   return true;
 }
 
@@ -50,7 +77,7 @@ bool Game::init()
 // use it for everything that needs to update between frames
 void Game::update(float dt)
 {
-  
+  dragSprite(dragged);
 }
 
 // Runs after update, use it to tell the window what to draw this frame
@@ -59,30 +86,30 @@ void Game::render()
   window.draw(background);
   window.draw(*character);
   window.draw(*passport);
+  window.draw(*accept_button);
+  window.draw(*reject_button);
 }
 
 //Called by event polling when a MouseButtonPressed event is found
 void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
 {
-	// Event contains mouse position and which button was clicked
-
-	// Don't need to extract position to a variable like this, this is just to show you it's a Vector2i
-	sf::Vector2i position = event->position;
-
-	// You can tell which button was pressed by comparing it to SFML's definitions of mouse buttons
-	if (event->button == sf::Mouse::Button::Left)
+  if (event->button == sf::Mouse::Button::Left) 
+  {
+	sf::Vector2f click = static_cast<sf::Vector2f>(event->position);
+	if (passport->getGlobalBounds().contains(click))
 	{
-		//Left mouse button was pressed
+	  drag_offset = click - passport->getPosition();
+	  dragged = passport;
 	}
+  }
 }
 
 //Called by event polling when a MouseButtonReleased event is found
 void Game::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
 {
-	//Works the same as MouseButtonPressed
 	if (event->button == sf::Mouse::Button::Left)
 	{
-		//Left mouse button was released
+	  dragged = nullptr;
 	}
 }
 
@@ -129,5 +156,17 @@ void Game::newAnimal()
 
   passport = new sf::Sprite(passports[passport_index]);
   passport->setScale({ 0.6, 0.6 });
-  passport->setPosition(sf::Vector2f(window.getSize().x / 2, window.getSize().y / 3));
+  passport->setPosition(sf::Vector2f(window.getSize().x / 2.25, window.getSize().y / 3));
+}
+
+void Game::dragSprite(sf::Sprite* sprite) 
+{
+  if (sprite != nullptr) 
+  {
+	sf::Vector2i mouse_pos = sf::Mouse::getPosition(window);
+	sf::Vector2f mouse_posf = static_cast<sf::Vector2f>(mouse_pos);
+
+	sf::Vector2f drag_pos = mouse_posf - drag_offset;
+	sprite->setPosition({ drag_pos.x, drag_pos.y });
+  }
 }

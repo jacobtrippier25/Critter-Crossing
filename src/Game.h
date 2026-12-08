@@ -17,6 +17,7 @@ class Game
   void keyPressed(const sf::Event::KeyPressed* event);
   void keyReleased(const sf::Event::KeyReleased* event);
   void newAnimal();
+  void dragSprite(sf::Sprite* sprite);
 
  private:
   sf::RenderWindow& window;
@@ -28,9 +29,17 @@ class Game
   sf::Texture* characters = new sf::Texture[3];
   sf::Sprite* passport;
   sf::Texture* passports = new sf::Texture[3];
+  sf::Sprite* dragged = nullptr;
+  sf::Sprite* accept_button;
+  sf::Texture accept_button_texture;
+  sf::Sprite* reject_button;
+  sf::Texture reject_button_texture;
 
   // variables
   bool should_accept;
+  bool accept_pressed;
+  bool reject_pressed;
+  sf::Vector2f drag_offset = sf::Vector2f(0, 0);
 };
 
 #endif // SFML_GAME_H
