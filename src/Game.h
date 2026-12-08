@@ -20,8 +20,13 @@ class Game
  private:
   sf::RenderWindow& window;
   
+  // sprites and textures
   sf::Texture background_texture;
   sf::Sprite background = sf::Sprite(background_texture);
+  sf::Sprite* character;
+  sf::Texture* characters = new sf::Texture[3];
+  sf::Sprite* passport;
+  sf::Texture* passports = new sf::Texture[3];
 
 };
 

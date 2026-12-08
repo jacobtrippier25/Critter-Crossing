@@ -16,7 +16,17 @@ Game::~Game()
 // We call this once after the game class is instantiated
 bool Game::init()
 {
-
+  std::string animals[3] = { "elephant", "moose", "penguin"};
+  for (int i = 0; i < 3; i++)
+  {
+	if (!characters[i].loadFromFile("../Data/Images/Critter Crossing/" + animals[i] + ".png"))
+	{
+	  std::cout << "Failed to load character texture " << i << std::endl;
+	  return false;
+	}
+	std::cout << "Loaded character texture " << animals[i] << std::endl;
+	character[i].setTexture(characters[i]);
+  }
   return true;
 }
 
