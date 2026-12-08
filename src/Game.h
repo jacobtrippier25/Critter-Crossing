@@ -39,6 +39,7 @@ class Game
   bool should_accept;
   bool accept_pressed;
   bool reject_pressed;
+  bool switched_buttons = false;
   sf::Vector2f drag_offset = sf::Vector2f(0, 0);
 };
 

@@ -93,13 +93,34 @@ void Game::render()
 //Called by event polling when a MouseButtonPressed event is found
 void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
 {
+  sf::Vector2f click = static_cast<sf::Vector2f>(event->position);
   if (event->button == sf::Mouse::Button::Left) 
   {
-	sf::Vector2f click = static_cast<sf::Vector2f>(event->position);
 	if (passport->getGlobalBounds().contains(click))
 	{
 	  drag_offset = click - passport->getPosition();
 	  dragged = passport;
+	}
+  }
+  else if (event->button == sf::Mouse::Button::Right) 
+  {
+	if (accept_button->getGlobalBounds().contains(click) || reject_button->getGlobalBounds().contains(click))
+	{
+	  switched_buttons = !switched_buttons;
+	  if (switched_buttons) 
+	  {
+		accept_button_texture.loadFromFile("../Data/Images/Critter Crossing/accept.png");
+		accept_button->setTexture(accept_button_texture);
+		reject_button_texture.loadFromFile("../Data/Images/Critter Crossing/reject.png");
+		reject_button->setTexture(reject_button_texture);
+	  }
+	  else
+	  {
+		accept_button_texture.loadFromFile("../Data/Images/Critter Crossing/accept button.png");
+		accept_button->setTexture(accept_button_texture);
+		reject_button_texture.loadFromFile("../Data/Images/Critter Crossing/reject button.png");
+		reject_button->setTexture(reject_button_texture);
+	  }
 	}
   }
 }
