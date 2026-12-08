@@ -10,12 +10,16 @@ Game::Game(sf::RenderWindow& game_window)
 
 Game::~Game()
 {
-
+  delete[] characters;
+  delete[] passports;
+  delete character;
+  delete passport;
 }
 
 // We call this once after the game class is instantiated
 bool Game::init()
 {
+  // initialising sprites
   std::string animals[3] = { "elephant", "moose", "penguin"};
   for (int i = 0; i < 3; i++)
   {
@@ -25,8 +29,17 @@ bool Game::init()
 	  return false;
 	}
 	std::cout << "Loaded character texture " << animals[i] << std::endl;
-	character[i].setTexture(characters[i]);
+
+	if (!passports[i].loadFromFile("../Data/Images/Critter Crossing/" + animals[i] + " passport.png"))
+	{
+	  std::cout << "Failed to load passport texture " << i << std::endl;
+	  return false;
+	}
+	std::cout << "Loaded passport texture " << animals[i] << " passport\n";
   }
+  character = new sf::Sprite(characters[0]);
+  passport = new sf::Sprite(passports[0]);
+
   return true;
 }
 
@@ -90,4 +103,25 @@ void Game::keyReleased(const sf::Event::KeyReleased* event)
 
 }
 
+void Game::newAnimal()
+{
+  int animal_index = rand() % 3;
+  int passport_index = rand() % 3;
 
+  if (animal_index == passport_index) 
+  {
+	should_accept = true;
+  }
+  else
+  {
+	should_accept = false;
+  }
+
+  character->setTexture(characters[animal_index], true);
+  character->setScale({1.8, 1.8});
+  character->setPosition(sf::Vector2f(window.getSize().x / 12, window.getSize().y / 12));
+
+  passport->setTexture(passports[passport_index], true);
+  passport->setScale({ 0.6, 0.6 });
+  passport->setPosition(sf::Vector2f(window.getSize().x / 2, window.getSize().y / 3));
+}
