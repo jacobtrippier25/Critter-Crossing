@@ -18,6 +18,7 @@ class Game
   void keyReleased(const sf::Event::KeyReleased* event);
   void newAnimal();
   void dragSprite(sf::Sprite* sprite);
+  bool checkPassportStamp();
 
  private:
   sf::RenderWindow& window;
@@ -34,14 +35,17 @@ class Game
   sf::Texture accept_button_texture;
   sf::Sprite* reject_button;
   sf::Texture reject_button_texture;
-  sf::Sprite* passport_result;
+  sf::Sprite* passport_result = nullptr;
   sf::Texture passport_result_texture;
 
   // variables
+  int animal_index;
+  int passport_index;
   bool should_accept;
   bool accept_pressed = false;
   bool reject_pressed = false;
   bool switched_buttons = false;
+  bool game_over = false;
   sf::Vector2f drag_offset = sf::Vector2f(0, 0);
 };
 

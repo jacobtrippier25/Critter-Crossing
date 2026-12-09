@@ -76,7 +76,7 @@ bool Game::init()
 	return false;
   }
   passport_result = new sf::Sprite(passport_result_texture);
-  passport_result->setScale({ 0.75, 0.75 });
+  passport_result->setScale({ 1, 1 });
 
 
   return true;
@@ -89,10 +89,24 @@ void Game::update(float dt)
   dragSprite(dragged);
   if (accept_pressed || reject_pressed)
   {
-	sf::Vector2f result_offset(
-	  passport->getGlobalBounds().size.x / 0.5f,
-	  passport->getGlobalBounds().size.y / 0.75f);
-	sf::Vector2f result_pos = passport->getPosition() + result_offset;
+	// setting the position of the result sprite in middle-top of passport
+	sf::Vector2f result_pos;
+	if (accept_pressed) 
+	{
+	  sf::Vector2f result_offset(
+		(passport->getGlobalBounds().size.x / 2.0f) * 0.25f,
+		(passport->getGlobalBounds().size.y / 2.0f) * 0.25f);
+	  result_pos = passport->getPosition() + result_offset;
+	}
+	else if (reject_pressed)
+	{
+	  passport_result_texture.loadFromFile("../Data/Images/Critter Crossing/reject.png");
+	  passport_result = new sf::Sprite(passport_result_texture);
+	  sf::Vector2f result_offset(
+		(passport->getGlobalBounds().size.x / 2.0f) * 0.1f,
+		(passport->getGlobalBounds().size.y / 2.0f) * 0.25f);
+	  result_pos = passport->getPosition() + result_offset;
+	}
 	passport_result->setPosition(result_pos);
   }
 }
@@ -100,14 +114,21 @@ void Game::update(float dt)
 // Runs after update, use it to tell the window what to draw this frame
 void Game::render()
 {
-  window.draw(background);
-  window.draw(*character);
-  window.draw(*passport);
-  window.draw(*accept_button);
-  window.draw(*reject_button);
-  if (accept_pressed || reject_pressed)
+  if (game_over == false) 
   {
-	window.draw(*passport_result);
+	window.draw(background);
+	window.draw(*character);
+	window.draw(*passport);
+	window.draw(*accept_button);
+	window.draw(*reject_button);
+	if (accept_pressed || reject_pressed)
+	{
+	  window.draw(*passport_result);
+	}
+  }
+  else 
+  {
+	//test
   }
 }
 
@@ -161,6 +182,12 @@ void Game::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
 	{
 	  dragged = nullptr;
 	}
+
+	if (passport->getGlobalBounds().contains(character->getPosition()) && accept_pressed || reject_pressed) 
+	{
+	  // check if passport stamped correctly
+	  game_over = checkPassportStamp();
+	}
 }
 
 // Called by event polling when a KeyPressed event is found
@@ -187,9 +214,9 @@ void Game::keyReleased(const sf::Event::KeyReleased* event)
 
 void Game::newAnimal()
 {
-  int animal_index = rand() % 3;
-  int passport_index = rand() % 3;
-  std::cout << "Animal index: " << animal_index << ", \nPassport index: " << passport_index << std::endl;
+  animal_index = rand() % 3;
+  passport_index = rand() % 3;
+  std::cout << "Animal index: " << animal_index << "\nPassport index: " << passport_index << std::endl;
 
   if (animal_index == passport_index) 
   {
@@ -218,5 +245,22 @@ void Game::dragSprite(sf::Sprite* sprite)
 
 	sf::Vector2f drag_pos = mouse_posf - drag_offset;
 	sprite->setPosition({ drag_pos.x, drag_pos.y });
+  }
+}
+
+bool Game::checkPassportStamp()
+{
+  if (animal_index == passport_index) 
+  {
+	should_accept = true;
+  }
+  
+  if (accept_pressed && should_accept || reject_pressed && !should_accept)
+  {
+	return true;
+  }
+  else
+  {
+	return false;
   }
 }
