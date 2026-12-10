@@ -38,6 +38,10 @@ class Game
   sf::Sprite* passport_result = nullptr;
   sf::Texture passport_result_texture;
 
+  // text
+  sf::Font font;
+  sf::Text game_over_text;
+
   // variables
   int animal_index;
   int passport_index;

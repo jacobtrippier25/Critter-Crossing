@@ -4,7 +4,8 @@
 
 Game::Game(sf::RenderWindow& game_window)
 	: window(game_window),
-	background(background_texture)
+	  background(background_texture),
+	  game_over_text(font)
 {
   srand(time(NULL)); //seeds random number generator with the current time
 }
@@ -78,6 +79,18 @@ bool Game::init()
   passport_result = new sf::Sprite(passport_result_texture);
   passport_result->setScale({ 1, 1 });
 
+  // initialise text
+  if (!font.openFromFile("../Data/Fonts/OpenSans-Bold.ttf"))
+  {
+	std::cout << "Failed to load font\n";
+	return false;
+  }
+  game_over_text.setString("Game Over");
+  game_over_text.setCharacterSize(48);
+  game_over_text.setFillColor(sf::Color::Red);
+  game_over_text.setPosition(sf::Vector2f(
+	window.getSize().x / 2.0f - game_over_text.getGlobalBounds().size.x / 2.0f,
+	window.getSize().y / 2.0f - game_over_text.getGlobalBounds().size.y / 2.0f));
 
   return true;
 }
@@ -128,7 +141,7 @@ void Game::render()
   }
   else 
   {
-	//test
+	window.draw(game_over_text);
   }
 }
 
@@ -183,9 +196,8 @@ void Game::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
 	  dragged = nullptr;
 	}
 
-	if (passport->getGlobalBounds().contains(character->getPosition()) && accept_pressed || reject_pressed) 
+	if (passport->getGlobalBounds().findIntersection(character->getGlobalBounds()) && (accept_pressed || reject_pressed))
 	{
-	  // check if passport stamped correctly
 	  game_over = checkPassportStamp();
 	}
 }
