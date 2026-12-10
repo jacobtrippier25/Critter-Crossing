@@ -19,6 +19,7 @@ class Game
   void newAnimal();
   void dragSprite(sf::Sprite* sprite);
   bool checkPassportStamp();
+  void restartGame();
 
  private:
   sf::RenderWindow& window;
@@ -40,16 +41,22 @@ class Game
 
   // text
   sf::Font font;
-  sf::Text game_over_text;
+  sf::Text restart_text;
+  sf::Text game_won_text;
+  sf::Text game_lost_text;
+
+
 
   // variables
   int animal_index;
   int passport_index;
-  bool should_accept;
+  bool should_accept = false;
   bool accept_pressed = false;
   bool reject_pressed = false;
   bool switched_buttons = false;
   bool game_over = false;
+  bool game_won = false;
+  bool game_lost = false;
   sf::Vector2f drag_offset = sf::Vector2f(0, 0);
 };
 

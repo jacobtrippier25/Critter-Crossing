@@ -4,8 +4,7 @@
 
 Game::Game(sf::RenderWindow& game_window)
 	: window(game_window),
-	  background(background_texture),
-	  game_over_text(font)
+  background(background_texture), game_won_text(font), game_lost_text(font), restart_text(font)
 {
   srand(time(NULL)); //seeds random number generator with the current time
 }
@@ -48,6 +47,10 @@ bool Game::init()
   character = new sf::Sprite(characters[0]);
   passport = new sf::Sprite(passports[0]);
   newAnimal();
+  if (animal_index == 1) 
+  {
+	character->setScale({ 1, 1 });
+  }
 
   if (!accept_button_texture.loadFromFile("../Data/Images/Critter Crossing/accept button.png"))
   {
@@ -85,12 +88,29 @@ bool Game::init()
 	std::cout << "Failed to load font\n";
 	return false;
   }
-  game_over_text.setString("Game Over");
-  game_over_text.setCharacterSize(48);
-  game_over_text.setFillColor(sf::Color::Red);
-  game_over_text.setPosition(sf::Vector2f(
-	window.getSize().x / 2.0f - game_over_text.getGlobalBounds().size.x / 2.0f,
-	window.getSize().y / 2.0f - game_over_text.getGlobalBounds().size.y / 2.0f));
+  restart_text.setString("Press R to restart");
+  restart_text.setCharacterSize(200);
+  restart_text.setScale({ 0.15, 0.15 });
+  restart_text.setFillColor(sf::Color::White);
+  restart_text.setPosition(sf::Vector2f(
+	window.getSize().x / 2.0f - restart_text.getGlobalBounds().size.x / 2.0f,
+	window.getSize().y * 0.75f - restart_text.getGlobalBounds().size.y / 2.0f));
+
+  game_won_text.setString("You Win!");
+  game_won_text.setCharacterSize(200);
+  game_won_text.setScale({ 0.4, 0.4 });
+  game_won_text.setFillColor(sf::Color::Green);
+  game_won_text.setPosition(sf::Vector2f(
+	window.getSize().x / 2.0f - game_won_text.getGlobalBounds().size.x / 2.0f,
+	window.getSize().y / 2.0f - game_won_text.getGlobalBounds().size.y / 2.0f));
+
+  game_lost_text.setString("You Lose!");
+  game_lost_text.setCharacterSize(200);
+  game_lost_text.setScale({ 0.4, 0.4 });
+  game_lost_text.setFillColor(sf::Color::Red);
+  game_lost_text.setPosition(sf::Vector2f(
+	window.getSize().x / 2.0f - game_lost_text.getGlobalBounds().size.x / 2.0f,
+	window.getSize().y / 2.0f - game_lost_text.getGlobalBounds().size.y / 2.0f));
 
   return true;
 }
@@ -127,7 +147,7 @@ void Game::update(float dt)
 // Runs after update, use it to tell the window what to draw this frame
 void Game::render()
 {
-  if (game_over == false) 
+  if (!game_over)
   {
 	window.draw(background);
 	window.draw(*character);
@@ -139,9 +159,15 @@ void Game::render()
 	  window.draw(*passport_result);
 	}
   }
-  else 
+  else if (game_won)
   {
-	window.draw(game_over_text);
+	window.draw(game_won_text);
+	window.draw(restart_text);
+  }
+  else if (game_lost)
+  {
+	window.draw(game_lost_text);
+	window.draw(restart_text);
   }
 }
 
@@ -199,6 +225,17 @@ void Game::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
 	if (passport->getGlobalBounds().findIntersection(character->getGlobalBounds()) && (accept_pressed || reject_pressed))
 	{
 	  game_over = checkPassportStamp();
+	  if (game_over)
+	  {
+		if (should_accept)
+		{
+		  game_won = true;
+		}
+		else
+		{
+		  game_lost = true;
+		}
+	  }
 	}
 }
 
@@ -261,12 +298,7 @@ void Game::dragSprite(sf::Sprite* sprite)
 }
 
 bool Game::checkPassportStamp()
-{
-  if (animal_index == passport_index) 
-  {
-	should_accept = true;
-  }
-  
+{ 
   if (accept_pressed && should_accept || reject_pressed && !should_accept)
   {
 	return true;
@@ -275,4 +307,14 @@ bool Game::checkPassportStamp()
   {
 	return false;
   }
+}
+
+void Game::restartGame() 
+{
+  game_won = false;
+  game_lost = false;
+  accept_pressed = false;
+  reject_pressed = false;
+  should_accept = false;
+  newAnimal();
 }
