@@ -4,7 +4,13 @@
 
 Game::Game(sf::RenderWindow& game_window)
 	: window(game_window),
-  background(background_texture), game_won_text(font), game_lost_text(font), restart_text(font)
+  background(background_texture), 
+  game_won_text(font), 
+  game_lost_text(font), 
+  restart_text(font), 
+  play_text(font), 
+  quit_text(font), 
+  title_text(font)
 {
   srand(time(NULL)); //seeds random number generator with the current time
 }
@@ -15,6 +21,8 @@ Game::~Game()
   delete[] passports;
   delete character;
   delete passport;
+  delete accept_button;
+  delete reject_button;
 }
 
 // We call this once after the game class is instantiated
@@ -84,6 +92,30 @@ bool Game::init()
 	std::cout << "Failed to load font\n";
 	return false;
   }
+  play_text.setString("> Play <");
+  play_text.setCharacterSize(200);
+  play_text.setScale({ 0.15, 0.15 });
+  play_text.setFillColor(sf::Color::White);
+  play_text.setPosition(sf::Vector2f(
+	window.getSize().x / 4.0f - play_text.getGlobalBounds().size.x / 2.0f,
+	window.getSize().y * 0.75f - play_text.getGlobalBounds().size.y / 2.0f));
+
+  quit_text.setString("Quit");
+  quit_text.setCharacterSize(200);
+  quit_text.setScale({ 0.15, 0.15 });
+  quit_text.setFillColor(sf::Color::White);
+  quit_text.setPosition(sf::Vector2f(
+	window.getSize().x * 3.0f / 4.0f - quit_text.getGlobalBounds().size.x / 2.0f,
+	window.getSize().y * 0.75f - quit_text.getGlobalBounds().size.y / 2.0f));
+
+  title_text.setString("Critter Crossing");
+  title_text.setCharacterSize(200);
+  title_text.setScale({ 0.5, 0.5 });
+  title_text.setFillColor(sf::Color::Yellow);
+  title_text.setPosition(sf::Vector2f(
+	window.getSize().x / 2.0f - title_text.getGlobalBounds().size.x / 2.0f,
+	window.getSize().y / 2.5f - title_text.getGlobalBounds().size.y / 2.0f));
+
   restart_text.setString("Press R to restart");
   restart_text.setCharacterSize(200);
   restart_text.setScale({ 0.15, 0.15 });
@@ -98,7 +130,7 @@ bool Game::init()
   game_won_text.setFillColor(sf::Color::Green);
   game_won_text.setPosition(sf::Vector2f(
 	window.getSize().x / 2.0f - game_won_text.getGlobalBounds().size.x / 2.0f,
-	window.getSize().y / 2.0f - game_won_text.getGlobalBounds().size.y / 2.0f));
+	window.getSize().y / 2.5f - game_won_text.getGlobalBounds().size.y / 2.0f));
 
   game_lost_text.setString("You Lose!");
   game_lost_text.setCharacterSize(200);
@@ -106,7 +138,7 @@ bool Game::init()
   game_lost_text.setFillColor(sf::Color::Red);
   game_lost_text.setPosition(sf::Vector2f(
 	window.getSize().x / 2.0f - game_lost_text.getGlobalBounds().size.x / 2.0f,
-	window.getSize().y / 2.0f - game_lost_text.getGlobalBounds().size.y / 2.0f));
+	window.getSize().y / 2.5f - game_lost_text.getGlobalBounds().size.y / 2.0f));
 
   return true;
 }
@@ -144,7 +176,13 @@ void Game::update(float dt)
 // Runs after update, use it to tell the window what to draw this frame
 void Game::render()
 {
-  if (!game_over)
+  if (game_state == GameState::MENU)
+  {
+	window.draw(title_text);
+	window.draw(play_text);
+	window.draw(quit_text);
+  }
+  else if (game_state == GameState::PLAYING)
   {
 	window.draw(background);
 	window.draw(*character);
@@ -156,14 +194,17 @@ void Game::render()
 	  window.draw(*passport_result);
 	}
   }
-  else if (game_won)
+  else if (game_state == GameState::FINISHED)
   {
-	window.draw(game_won_text);
-	window.draw(restart_text);
-  }
-  else
-  {
-	window.draw(game_lost_text);
+	if (game_won)
+	{
+	  window.draw(game_won_text);
+	}
+	else
+	{
+	  window.draw(game_lost_text);
+	}
+
 	window.draw(restart_text);
   }
 }
@@ -221,7 +262,7 @@ void Game::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
 
 	if (passport->getGlobalBounds().findIntersection(character->getGlobalBounds()) && (accept_pressed || reject_pressed))
 	{
-	  game_over = true;
+	  game_state = GameState::FINISHED;
 	  game_won = checkPassportStamp();
 	}
 }
@@ -230,11 +271,40 @@ void Game::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
 void Game::keyPressed(const sf::Event::KeyPressed* event)
 {
 	// You can tell which button was pressed by the scancode to SFML's definitions of keyboard keys
-	if (event->scancode == sf::Keyboard::Scancode::R && game_over)
+	if (event->scancode == sf::Keyboard::Scancode::R && game_state == GameState::FINISHED)
 	{
 	  restartGame();
 	}
 
+	if (game_state == GameState::MENU) 
+	{
+	  if (event->scancode == sf::Keyboard::Scancode::A || event->scancode == sf::Keyboard::Scancode::D || 
+		event->scancode == sf::Keyboard::Scancode::Left || event->scancode == sf::Keyboard::Scancode::Right)
+	  {
+		play_selected = !play_selected;
+		if (play_selected)
+		{
+		  play_text.setString("> Play <");
+		  quit_text.setString("Quit");
+		}
+		else
+		{
+		  play_text.setString("Play");
+		  quit_text.setString("> Quit <");
+		}
+	  }
+	  else if (event->scancode == sf::Keyboard::Scancode::Enter)
+	  {
+		if (play_selected)
+		{
+		  game_state = GameState::PLAYING;
+		}
+		else
+		{
+		  window.close();
+		}
+	  }
+	}
 }
 
 // Called by event polling when a KeyReleased event is found
@@ -296,7 +366,6 @@ bool Game::checkPassportStamp()
 
 void Game::restartGame() 
 {
-  game_over = false;
   game_won = false;
   accept_pressed = false;
   reject_pressed = false;
@@ -306,5 +375,6 @@ void Game::restartGame()
   accept_button->setTexture(accept_button_texture);
   reject_button->setTexture(reject_button_texture);
   drag_offset = sf::Vector2f(0, 0);
+  game_state = GameState::PLAYING;
   newAnimal();
 }

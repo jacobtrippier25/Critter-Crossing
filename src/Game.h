@@ -24,6 +24,20 @@ class Game
  private:
   sf::RenderWindow& window;
   
+  enum class GameState {
+	MENU,
+	PLAYING,
+	FINISHED,
+  };
+
+  enum class Menu {
+	PLAY,
+	QUIT,
+  };
+
+  GameState game_state = GameState::MENU;
+  Menu selected;
+
   // sprites and textures
   sf::Texture background_texture;
   sf::Sprite background;
@@ -44,12 +58,16 @@ class Game
   sf::Text restart_text;
   sf::Text game_won_text;
   sf::Text game_lost_text;
+  sf::Text play_text;
+  sf::Text quit_text;
+  sf::Text title_text;
 
 
 
   // variables
   int animal_index;
   int passport_index;
+  bool play_selected = true;
   bool should_accept = false;
   bool accept_pressed = false;
   bool reject_pressed = false;
