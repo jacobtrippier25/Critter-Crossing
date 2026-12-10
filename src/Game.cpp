@@ -281,21 +281,23 @@ void Game::keyPressed(const sf::Event::KeyPressed* event)
 	  if (event->scancode == sf::Keyboard::Scancode::A || event->scancode == sf::Keyboard::Scancode::D || 
 		event->scancode == sf::Keyboard::Scancode::Left || event->scancode == sf::Keyboard::Scancode::Right)
 	  {
-		play_selected = !play_selected;
-		if (play_selected)
+		menu_selection = (menu_selection == Menu::PLAY) ? Menu::QUIT : Menu::PLAY;
+		if (menu_selection == Menu::PLAY)
 		{
+		  menu_selection = Menu::PLAY;
 		  play_text.setString("> Play <");
 		  quit_text.setString("Quit");
 		}
 		else
 		{
+		  menu_selection = Menu::QUIT;
 		  play_text.setString("Play");
 		  quit_text.setString("> Quit <");
 		}
 	  }
 	  else if (event->scancode == sf::Keyboard::Scancode::Enter)
 	  {
-		if (play_selected)
+		if (menu_selection == Menu::PLAY)
 		{
 		  game_state = GameState::PLAYING;
 		}

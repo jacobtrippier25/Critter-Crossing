@@ -36,7 +36,7 @@ class Game
   };
 
   GameState game_state = GameState::MENU;
-  Menu selected;
+  Menu menu_selection = Menu::PLAY;
 
   // sprites and textures
   sf::Texture background_texture;
