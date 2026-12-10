@@ -47,10 +47,6 @@ bool Game::init()
   character = new sf::Sprite(characters[0]);
   passport = new sf::Sprite(passports[0]);
   newAnimal();
-  if (animal_index == 1) 
-  {
-	character->setScale({ 1, 1 });
-  }
 
   if (!accept_button_texture.loadFromFile("../Data/Images/Critter Crossing/accept button.png"))
   {
@@ -126,6 +122,7 @@ void Game::update(float dt)
 	sf::Vector2f result_pos;
 	if (accept_pressed) 
 	{
+	  passport_result_texture.loadFromFile("../Data/Images/Critter Crossing/accept.png");
 	  sf::Vector2f result_offset(
 		(passport->getGlobalBounds().size.x / 2.0f) * 0.25f,
 		(passport->getGlobalBounds().size.y / 2.0f) * 0.25f);
@@ -164,7 +161,7 @@ void Game::render()
 	window.draw(game_won_text);
 	window.draw(restart_text);
   }
-  else if (game_lost)
+  else
   {
 	window.draw(game_lost_text);
 	window.draw(restart_text);
@@ -224,18 +221,8 @@ void Game::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
 
 	if (passport->getGlobalBounds().findIntersection(character->getGlobalBounds()) && (accept_pressed || reject_pressed))
 	{
-	  game_over = checkPassportStamp();
-	  if (game_over)
-	  {
-		if (should_accept)
-		{
-		  game_won = true;
-		}
-		else
-		{
-		  game_lost = true;
-		}
-	  }
+	  game_over = true;
+	  game_won = checkPassportStamp();
 	}
 }
 
@@ -243,9 +230,9 @@ void Game::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
 void Game::keyPressed(const sf::Event::KeyPressed* event)
 {
 	// You can tell which button was pressed by the scancode to SFML's definitions of keyboard keys
-	if (event->scancode == sf::Keyboard::Scancode::W)
+	if (event->scancode == sf::Keyboard::Scancode::R && game_over)
 	{
-		// W was pressed
+	  restartGame();
 	}
 
 }
@@ -266,15 +253,7 @@ void Game::newAnimal()
   animal_index = rand() % 3;
   passport_index = rand() % 3;
   std::cout << "Animal index: " << animal_index << "\nPassport index: " << passport_index << std::endl;
-
-  if (animal_index == passport_index) 
-  {
-	should_accept = true;
-  }
-  else
-  {
-	should_accept = false;
-  }
+  should_accept = (animal_index == passport_index);
 
   character = new sf::Sprite(characters[animal_index]);
   character->setScale({1.5, 1.5});
@@ -283,6 +262,12 @@ void Game::newAnimal()
   passport = new sf::Sprite(passports[passport_index]);
   passport->setScale({ 0.6, 0.6 });
   passport->setPosition(sf::Vector2f(window.getSize().x / 2.25, window.getSize().y / 3));
+
+
+  if (animal_index == 1)
+  {
+	character->setScale({ 1, 1 });
+  }
 }
 
 void Game::dragSprite(sf::Sprite* sprite) 
@@ -299,7 +284,7 @@ void Game::dragSprite(sf::Sprite* sprite)
 
 bool Game::checkPassportStamp()
 { 
-  if (accept_pressed && should_accept || reject_pressed && !should_accept)
+  if ((accept_pressed && should_accept) || (reject_pressed && !should_accept))
   {
 	return true;
   }
@@ -311,10 +296,15 @@ bool Game::checkPassportStamp()
 
 void Game::restartGame() 
 {
+  game_over = false;
   game_won = false;
-  game_lost = false;
   accept_pressed = false;
   reject_pressed = false;
   should_accept = false;
+  dragged = nullptr;
+  switched_buttons = false;
+  accept_button->setTexture(accept_button_texture);
+  reject_button->setTexture(reject_button_texture);
+  drag_offset = sf::Vector2f(0, 0);
   newAnimal();
 }

@@ -56,7 +56,6 @@ class Game
   bool switched_buttons = false;
   bool game_over = false;
   bool game_won = false;
-  bool game_lost = false;
   sf::Vector2f drag_offset = sf::Vector2f(0, 0);
 };
 
