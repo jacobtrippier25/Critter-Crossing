@@ -27,6 +27,8 @@ class Game
   enum class GameState {
 	MENU,
 	PLAYING,
+	CORRECT,
+	INCORRECT,
 	FINISHED,
   };
 
@@ -61,12 +63,17 @@ class Game
   sf::Text play_text;
   sf::Text quit_text;
   sf::Text title_text;
+  sf::Text lives_text;
+  sf::Text correct_text;
+  sf::Text incorrect_text;
+  sf::Text continue_text;
 
 
 
   // variables
   int animal_index;
   int passport_index;
+  int lives = 3;
   bool play_selected = true;
   bool should_accept = false;
   bool accept_pressed = false;

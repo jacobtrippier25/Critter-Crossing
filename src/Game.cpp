@@ -10,7 +10,11 @@ Game::Game(sf::RenderWindow& game_window)
   restart_text(font), 
   play_text(font), 
   quit_text(font), 
-  title_text(font)
+  title_text(font),
+  lives_text(font),
+  correct_text(font),
+  incorrect_text(font),
+  continue_text(font)
 {
   srand(time(NULL)); //seeds random number generator with the current time
 }
@@ -140,6 +144,38 @@ bool Game::init()
 	window.getSize().x / 2.0f - game_lost_text.getGlobalBounds().size.x / 2.0f,
 	window.getSize().y / 2.5f - game_lost_text.getGlobalBounds().size.y / 2.0f));
 
+  correct_text.setString("Correct!");
+  correct_text.setCharacterSize(200);
+  correct_text.setScale({ 0.4, 0.4 });
+  correct_text.setFillColor(sf::Color::Green);
+  correct_text.setPosition(sf::Vector2f(
+	window.getSize().x / 2.0f - correct_text.getGlobalBounds().size.x / 2.0f,
+	window.getSize().y / 2.5f - correct_text.getGlobalBounds().size.y / 2.0f));
+
+  incorrect_text.setString("Incorrect!");
+  incorrect_text.setCharacterSize(200);
+  incorrect_text.setScale({ 0.4, 0.4 });
+  incorrect_text.setFillColor(sf::Color::Red);
+  incorrect_text.setPosition(sf::Vector2f(
+	window.getSize().x / 2.0f - incorrect_text.getGlobalBounds().size.x / 2.0f,
+	window.getSize().y / 2.5f - incorrect_text.getGlobalBounds().size.y / 2.0f));
+
+  continue_text.setString("Press Enter to continue");
+  continue_text.setCharacterSize(200);
+  continue_text.setScale({ 0.15, 0.15 });
+  continue_text.setFillColor(sf::Color::White);
+  continue_text.setPosition(sf::Vector2f(
+	window.getSize().x / 2.0f - continue_text.getGlobalBounds().size.x / 2.0f,
+	window.getSize().y * 0.75f - continue_text.getGlobalBounds().size.y / 2.0f));
+
+  lives_text.setString("Lives: " + std::to_string(lives));
+  lives_text.setCharacterSize(200);
+  lives_text.setScale({ 0.2, 0.2 });
+  lives_text.setFillColor(sf::Color::Red);
+  lives_text.setPosition(sf::Vector2f(
+	window.getSize().x / 2.0f - lives_text.getGlobalBounds().size.x / 2.0f,
+	window.getSize().y * 0.1f - lives_text.getGlobalBounds().size.y / 2.0f));
+
   return true;
 }
 
@@ -176,14 +212,14 @@ void Game::update(float dt)
 // Runs after update, use it to tell the window what to draw this frame
 void Game::render()
 {
-  if (game_state == GameState::MENU)
+  switch (game_state)
   {
+  case GameState::MENU:
 	window.draw(title_text);
 	window.draw(play_text);
 	window.draw(quit_text);
-  }
-  else if (game_state == GameState::PLAYING)
-  {
+	break;
+  case GameState::PLAYING:
 	window.draw(background);
 	window.draw(*character);
 	window.draw(*passport);
@@ -193,9 +229,18 @@ void Game::render()
 	{
 	  window.draw(*passport_result);
 	}
-  }
-  else if (game_state == GameState::FINISHED)
-  {
+	break;
+  case GameState::CORRECT:
+	window.draw(correct_text);
+	window.draw(lives_text);
+	window.draw(continue_text);
+	break;
+  case GameState::INCORRECT:
+	window.draw(incorrect_text);
+	window.draw(lives_text);
+	window.draw(continue_text);
+	break;
+  case GameState::FINISHED:
 	if (game_won)
 	{
 	  window.draw(game_won_text);
@@ -204,8 +249,8 @@ void Game::render()
 	{
 	  window.draw(game_lost_text);
 	}
-
 	window.draw(restart_text);
+	break;
   }
 }
 
@@ -262,8 +307,28 @@ void Game::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
 
 	if (passport->getGlobalBounds().findIntersection(character->getGlobalBounds()) && (accept_pressed || reject_pressed))
 	{
-	  game_state = GameState::FINISHED;
-	  game_won = checkPassportStamp();
+	  if (lives > 0)
+	  {
+		game_won = checkPassportStamp();
+		if (game_won)
+		{
+		  game_state = GameState::CORRECT;
+		}
+		else
+		{
+		  lives--;
+		  if (lives == 0)
+		  {
+			game_state = GameState::FINISHED;
+			game_won = checkPassportStamp();
+		  }
+		  else
+		  {
+			game_state = GameState::INCORRECT;
+		  }
+		  lives_text.setString("Lives: " + std::to_string(lives));
+		}
+	  }
 	}
 }
 
@@ -305,6 +370,13 @@ void Game::keyPressed(const sf::Event::KeyPressed* event)
 		{
 		  window.close();
 		}
+	  }
+	}
+	else if (game_state == GameState::CORRECT || game_state == GameState::INCORRECT)
+	{
+	  if (event->scancode == sf::Keyboard::Scancode::Enter) 
+	  {
+		restartGame();
 	  }
 	}
 }
@@ -378,5 +450,10 @@ void Game::restartGame()
   reject_button->setTexture(reject_button_texture);
   drag_offset = sf::Vector2f(0, 0);
   game_state = GameState::PLAYING;
+  if (lives <= 0)
+  {
+    lives = 3;
+	lives_text.setString("Lives: " + std::to_string(lives));
+  }
   newAnimal();
 }
