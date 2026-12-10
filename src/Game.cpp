@@ -310,7 +310,7 @@ void Game::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
 	  if (lives > 0)
 	  {
 		game_won = checkPassportStamp();
-		if (game_won)
+		if (game_won) 
 		{
 		  game_state = GameState::CORRECT;
 		}
