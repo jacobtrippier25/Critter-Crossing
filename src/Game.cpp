@@ -310,7 +310,7 @@ void Game::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
 	  if (lives > 0)
 	  {
 		game_won = checkPassportStamp();
-		if (game_won) 
+		if (game_won)
 		{
 		  game_state = GameState::CORRECT;
 		}
@@ -457,3 +457,6 @@ void Game::restartGame()
   }
   newAnimal();
 }
+
+// TODO:
+// add timer and number of applicants to accept before game ends
